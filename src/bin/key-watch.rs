@@ -48,7 +48,7 @@ mod win {
     static START: OnceLock<Instant> = OnceLock::new();
     static NAMES: OnceLock<Mutex<HashMap<isize, String>>> = OnceLock::new();
     /// `--pedal-only`: log Raw Input only from the pedal, and hook events only for
-    /// the keys under test ('3' and F24), so ordinary typing isn't recorded.
+    /// the keys under test ('3', F24) and injected keys, so ordinary typing isn't recorded.
     static PEDAL_ONLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
     fn pedal_only() -> bool {
@@ -144,7 +144,9 @@ mod win {
 
     unsafe extern "system" fn hook_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESULT {
         let k = unsafe { &*(lp as *const KBDLLHOOKSTRUCT) };
-        if code >= 0 && (!pedal_only() || matches!(k.vkCode, 0x33 | 0x87)) {
+        if code >= 0
+            && (!pedal_only() || matches!(k.vkCode, 0x33 | 0x87) || k.flags & LLKHF_INJECTED != 0)
+        {
             let dir = if k.flags & LLKHF_UP != 0 {
                 "up  "
             } else {

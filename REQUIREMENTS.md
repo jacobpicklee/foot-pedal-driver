@@ -187,7 +187,7 @@ Suggested module layout: `main.rs` (message loop) · `tray.rs` · `hook.rs` (LL 
 ## 8. Milestones
 
 1. ✅ **Spike** (done 2026-12-09; see section 1 findings): confirm MI_01 of `3553:B001` opens for read/write from user mode, and work out the programming protocol for this PID. The open-source [`footswitch`](https://github.com/rgerganov/footswitch) project documents the protocol for several PCsensor IDs; check whether it covers `3553:B001` or whether the newer protocol differs. Also set up the Mac cross-compile toolchain (`cargo-xwin`, Windows target) and get a "hello world" tray exe running on the Windows machine.
-2. **Core:** program the sentinel key, add the LL hook and SendInput remapping with tap, hold and auto-repeat, with a hard-coded mapping.
+2. ✅ **Core** (done 2026-12-09): program the sentinel key, add the LL hook and SendInput remapping with tap, hold and auto-repeat, with a hard-coded mapping. Live test: 107 pedal downs / 42 ups → exactly 107 / 42 injected keys, 0–4 ms added latency (one 13 ms outlier), holds repeat at the Windows rate (~500 ms delay, then ~90 ms). Open items: working set measured 17.8 MB vs the 15 MB target (NFR-2); F24 suppression not independently verified (a hook installed later sees F24 before ours does).
 3. **Tray:** icon states, menu, pause, quit.
 4. **Config + capture dialog:** persistence and the key-capture window.
 5. **Polish:** hot-plug, autostart, notifications, logging, restore factory key.
